@@ -3,12 +3,16 @@ import gleam/int
 import gleam/list
 import gleam/string
 
+fn is_not_empty(content: String) {
+  content != ""
+}
+
 pub fn process_file(content: String, highest: Bool) -> Result(String, Nil) {
   let lines =
     content
     |> string.split("\n")
     |> list.map(string.trim)
-    |> list.filter(fn(line) { line != "" })
+    |> list.filter(is_not_empty)
 
   case list.try_map(lines, int.parse) {
     Error(_) -> Error(Nil)
