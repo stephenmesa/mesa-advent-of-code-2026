@@ -1,0 +1,19 @@
+import day05/internal
+import gleam/io
+import simplifile
+
+pub fn main() -> Nil {
+  case simplifile.read(from: "priv/input.txt") {
+    Ok(content) -> {
+      case internal.part1(content) {
+        Ok(answer) -> io.println("Part 1: " <> answer)
+        Error(_) -> io.println("Could not process the file contents")
+      }
+      // case internal.part2(content) {
+      //   Ok(answer) -> io.println("Part 2: " <> answer)
+      //   Error(_) -> io.println("Could not process the file contents")
+      // }
+    }
+    Error(_) -> io.println("Could not read the file")
+  }
+}
