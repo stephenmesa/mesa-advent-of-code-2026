@@ -151,24 +151,46 @@ fn get_possible_numbers_for_buttons(
   )
 }
 
-pub fn process_input(content: String, iterations: Int) -> Result(String, Nil) {
+fn recursively_expand_possible_numbers(
+  possible_numbers: set.Set(Int),
+  buttons: List(Button),
+  max_depth: option.Option(Int),
+) -> Result(set.Set(Int), Nil) {
+  case max_depth {
+    option.Some(i) if i <= 0 -> Ok(possible_numbers)
+    _ -> {
+      use new_possible_numbers <- result.try(get_possible_numbers_for_buttons(
+        possible_numbers,
+        buttons,
+      ))
+      case set.size(possible_numbers) == set.size(new_possible_numbers) {
+        True -> Ok(possible_numbers)
+        False -> {
+          recursively_expand_possible_numbers(
+            new_possible_numbers,
+            buttons,
+            option.map(max_depth, fn(depth) { depth - 1 }),
+          )
+        }
+      }
+    }
+  }
+}
+
+pub fn process_input(
+  content: String,
+  max_iterations: option.Option(Int),
+) -> Result(String, Nil) {
   // Parse input to get buttons
   use buttons <- result.try(get_buttons(content))
 
   let initial_numbers = set.from_list([0])
 
-  use all_possible_numbers <- result.try(
-    int.range(iterations, 0, [], list.prepend)
-    |> list.fold(Ok(initial_numbers), fn(possible_numbers, _) {
-      use nums <- result.try(possible_numbers)
-      use possible_numbers <- result.try(get_possible_numbers_for_buttons(
-        nums,
-        buttons,
-      ))
-
-      Ok(set.union(possible_numbers, nums))
-    }),
-  )
+  use all_possible_numbers <- result.try(recursively_expand_possible_numbers(
+    initial_numbers,
+    buttons,
+    max_iterations,
+  ))
 
   let sum = set.fold(all_possible_numbers, 0, fn(sum, entry) { sum + entry })
 
@@ -176,9 +198,9 @@ pub fn process_input(content: String, iterations: Int) -> Result(String, Nil) {
 }
 
 pub fn part1(content: String) -> Result(String, Nil) {
-  process_input(content, 3)
+  process_input(content, option.Some(3))
 }
 
 pub fn part2(content: String) -> Result(String, Nil) {
-  process_input(content, 35)
+  process_input(content, option.None)
 }
