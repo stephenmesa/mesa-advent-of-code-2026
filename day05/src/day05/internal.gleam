@@ -64,7 +64,11 @@ fn get_buttons(content: String) -> Result(List(Button), Nil) {
 }
 
 fn convert_number_to_octal(number: Int) -> Result(Int, Nil) {
-  int.parse(int.to_base8(number))
+  use new_number <- result.try(int.parse(int.to_base8(number)))
+  case new_number >= 10_000 {
+    True -> Ok(number)
+    False -> Ok(new_number)
+  }
 }
 
 fn backspace_number(number: Int) -> Result(Int, Nil) {
@@ -91,14 +95,24 @@ fn replace_number(
 fn append_number(number: Int, operand: Int) -> Result(Int, Nil) {
   case number {
     0 -> Ok(operand)
+    // Don't allow going over 4 digits
+    num if num >= 1000 -> Ok(number)
     num -> int.parse(int.to_string(num) <> int.to_string(operand))
+  }
+}
+
+fn multiply_number(number: Int, operand: Int) -> Result(Int, Nil) {
+  let new_number = int.multiply(number, operand)
+  case new_number >= 10_000 {
+    True -> Ok(number)
+    False -> Ok(new_number)
   }
 }
 
 fn process_button(number: Int, button: Button) -> Result(Int, Nil) {
   case button {
     Append(operand) -> append_number(number, operand)
-    Multiply(operand) -> Ok(int.multiply(number, operand))
+    Multiply(operand) -> multiply_number(number, operand)
     Divide(operand) -> int.floor_divide(number, operand)
     Replace(old_value, new_value) ->
       replace_number(number, old_value, new_value)
@@ -137,13 +151,14 @@ fn get_possible_numbers_for_buttons(
   )
 }
 
-pub fn part1(content: String) -> Result(String, Nil) {
+pub fn process_input(content: String, iterations: Int) -> Result(String, Nil) {
   // Parse input to get buttons
   use buttons <- result.try(get_buttons(content))
 
   let initial_numbers = set.from_list([0])
+
   use all_possible_numbers <- result.try(
-    int.range(4, 1, [], list.prepend)
+    int.range(iterations, 0, [], list.prepend)
     |> list.fold(Ok(initial_numbers), fn(possible_numbers, _) {
       use nums <- result.try(possible_numbers)
       use possible_numbers <- result.try(get_possible_numbers_for_buttons(
@@ -159,25 +174,11 @@ pub fn part1(content: String) -> Result(String, Nil) {
 
   Ok(int.to_string(sum))
 }
-// pub fn part2(content: String) -> Result(String, Nil) {
-//   // Parse input to get buttons
-//   use buttons <- result.try(get_buttons(content))
 
-//   let initial_numbers = set.from_list([0])
-//   use all_possible_numbers <- result.try(
-//     int.range(40, 1, [], list.prepend)
-//     |> list.fold(Ok(initial_numbers), fn(possible_numbers, _) {
-//       use nums <- result.try(possible_numbers)
-//       use possible_numbers <- result.try(get_possible_numbers_for_buttons(
-//         nums,
-//         buttons,
-//       ))
+pub fn part1(content: String) -> Result(String, Nil) {
+  process_input(content, 3)
+}
 
-//       Ok(set.union(possible_numbers, nums))
-//     }),
-//   )
-
-//   let sum = set.fold(all_possible_numbers, 0, fn(sum, entry) { sum + entry })
-
-//   Ok(int.to_string(sum))
-// }
+pub fn part2(content: String) -> Result(String, Nil) {
+  process_input(content, 35)
+}

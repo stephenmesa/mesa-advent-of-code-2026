@@ -19,15 +19,16 @@ pub fn part1_test() {
   // Assert
   assert answer == Ok("4268")
 }
-// pub fn part2_test() {
-//   // Arrange
-//   let content =
-//     simplifile.read(from: "priv/input-simple.txt")
-//     |> result.unwrap("")
 
-//   // Act
-//   let answer = internal.part2(content)
+pub fn part2_test() {
+  // Arrange
+  let content =
+    simplifile.read(from: "priv/input-simple.txt")
+    |> result.unwrap("")
 
-//   // Assert
-//   assert answer == Ok("35332647")
-// }
+  // Act
+  let answer = internal.part2(content)
+
+  // Assert
+  assert answer == Ok("35332647")
+}
